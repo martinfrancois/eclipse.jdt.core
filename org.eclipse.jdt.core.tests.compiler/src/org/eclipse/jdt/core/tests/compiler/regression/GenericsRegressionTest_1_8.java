@@ -11949,4 +11949,43 @@ public void testBug508834_comment0() {
 			----------
 			""");
 	}
+
+	public void testGH5624_mixedReceivers() {
+		runConformTest(
+			new String[] {
+				"X.java",
+				"""
+				import java.util.Arrays;
+				public class X {
+					static class Box<T, U> { T key; }
+					static class Source<T> {
+						<U> Box<T, U> make() { return new Box<>(); }
+					}
+					static void check(String key) { System.out.print("String"); }
+					static void check(Object key) { System.out.print("Object"); }
+					public static void main(String[] args) {
+						Source<String> s = new Source<>();
+						Source<Integer> i = new Source<>();
+						check(Arrays.asList(s.make(), s.make(), i.make()).get(2).key);
+					}
+				}
+				"""
+			}, "Object");
+	}
+
+	public void testGH5624_mixedEnclosingTypes() {
+		runConformTest(
+			new String[] {
+				"X.java",
+				"""
+				import java.util.Arrays;
+				public class X {
+					static class Outer<T> { class Item<U> {} }
+					void test(Outer<String> s, Outer<Integer> i) {
+						Arrays.asList(s.new Item<>(), s.new Item<>(), i.new Item<>());
+					}
+				}
+				"""
+			});
+	}
 }
