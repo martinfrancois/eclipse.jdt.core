@@ -20631,6 +20631,23 @@ public void testIssue5387_tweaked2() throws Exception {
 		""");
 }
 
+public void testIssue5624_nullableVarargOrder() {
+	runConformTestWithLibs(new String[] { "X.java",
+			"""
+			import java.util.Arrays;
+			import org.eclipse.jdt.annotation.*;
+
+			public class X {
+				void test(@NonNull String a, @Nullable String b) {
+					Arrays.asList(a, a, b);
+					Arrays.asList(b, a, a);
+				}
+			}
+			"""
+			},
+			getCompilerOptions(),
+			"");
+}
 public void testIssue_JDK8221301_pos() {
 	// see https://github.com/eclipse-jdt/eclipse.jdt.core/pull/5681
 	Map<String,String> compilerOptions = getCompilerOptions();
