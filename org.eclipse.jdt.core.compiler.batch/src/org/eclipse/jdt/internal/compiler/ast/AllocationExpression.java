@@ -323,7 +323,13 @@ public void manageSyntheticAccessIfNecessary(BlockScope currentScope, FlowInfo f
 @Override
 public boolean isIsomorphicWith(Expression expression) {
 	if (expression instanceof AllocationExpression that) {
-		if (this.binding == null || !this.binding.equals(that.binding))
+		if (this.binding == null || that.binding == null || this.resolvedType == null || TypeBinding.notEquals(this.resolvedType, that.resolvedType))
+			return false;
+		// Separate diamond inferences create distinct factories for the same constructor.
+		if (!this.binding.equals(that.binding)
+				&& !(this.binding.original() instanceof SyntheticFactoryMethodBinding thisFactory
+					&& that.binding.original() instanceof SyntheticFactoryMethodBinding thatFactory
+					&& thisFactory.getConstructor() == thatFactory.getConstructor()))
 			return false;
 		if (this.argumentTypes.length != that.argumentTypes.length)
 			return false;
