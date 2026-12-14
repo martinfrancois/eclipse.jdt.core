@@ -5230,7 +5230,7 @@ public abstract class Scope {
 		MethodBinding [] staticFactories = allocationType.getDiamondFactories(this);
 		int sfi = staticFactories.length;
 		MethodBinding[] compatible = new MethodBinding[sfi];
-		int compatibleIndex = 0;
+		int candidateCount = 0;
 		for (int i = 0; i < sfi; i++) {
 			MethodBinding method = staticFactories[i];
 			if (!method.canBeSeenBy(allocationSite, this))
@@ -5240,11 +5240,19 @@ public abstract class Scope {
 			if (argumentTypes.length != paramLength)
 				if (!isVarArgs || argumentTypes.length < paramLength - 1)
 					continue; // incompatible
-			MethodBinding compatibleMethod = computeCompatibleMethod(method, argumentTypes, allocationSite);
-			if (compatibleMethod != null) {
-				if (compatibleMethod.isValidBinding())
+			compatible[candidateCount++] = method;
+		}
+		int compatibleIndex = 0;
+		boolean disambiguationSave = this.inOverloadDisambiguation;
+		this.inOverloadDisambiguation |= candidateCount > 1;
+		try {
+			for (int i = 0; i < candidateCount; i++) {
+				MethodBinding compatibleMethod = computeCompatibleMethod(compatible[i], argumentTypes, allocationSite);
+				if (compatibleMethod != null && compatibleMethod.isValidBinding())
 					compatible[compatibleIndex++] = compatibleMethod;
 			}
+		} finally {
+			this.inOverloadDisambiguation = disambiguationSave;
 		}
 		if (compatibleIndex == 0) {
 			return null;
